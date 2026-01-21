@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Build outputs (will be built in container)
+dist/
+*/dist/
+build/
+*/build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+*/.env
+*/.env.local
+
+# Database
+*.db
+*.db-journal
+
+# Telegram session
+.telegram-session
+*.session
+
+# IDE
+.idea/
+.vscode/
+
+# Git
+.git/
+.gitignore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Claude AI context
+.claude/
+claude.md
+
+# Test files
+coverage/
+*.test.ts
+*.spec.ts

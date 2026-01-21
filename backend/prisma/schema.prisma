@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("USER") // ADMIN or USER
+  createdAt    DateTime @default(now())
+  files        File[]
+  folders      Folder[]
+}
+
+model Settings {
+  id        String   @id @default("default")
+  // Upload method: "auto" (smart detection), "simple" (always single file), "chunked" (always chunk)
+  uploadMethod    String @default("auto")
+  // Chunk size in bytes (default 1.5GB)
+  chunkSize       BigInt @default(1610612736)
+  // Max file size in bytes (default 4GB)
+  maxFileSize     BigInt @default(4294967296)
+  updatedAt DateTime @updatedAt
+}
+
+model Folder {
+  id       String   @id @default(cuid())
+  name     String
+  parentId String?
+  parent   Folder?  @relation("FolderHierarchy", fields: [parentId], references: [id])
+  children Folder[] @relation("FolderHierarchy")
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files    File[]
+  createdAt DateTime @default(now())
+}
+
+model File {
+  id           String      @id @default(cuid())
+  name         String
+  mimeType     String
+  size         BigInt
+  folderId     String?
+  folder       Folder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isChunked    Boolean     @default(false)
+  uploadStatus String      @default("PENDING")
+  createdAt    DateTime    @default(now())
+  chunks       FileChunk[]
+}
+
+model FileChunk {
+  id             String @id @default(cuid())
+  fileId         String
+  file           File   @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  chunkIndex     Int
+  telegramMsgId  Int
+  telegramFileId String
+}
+
+model UploadSession {
+  id          String   @id @default(cuid())
+  fileId      String   @unique
+  totalChunks Int
+  uploadedChunks Int   @default(0)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+}

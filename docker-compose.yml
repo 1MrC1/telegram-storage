@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  telegram-storage:
+    build: .
+    ports:
+      - "38000:38000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:/app/data/storage.db
+      - TELEGRAM_API_ID=${TELEGRAM_API_ID}
+      - TELEGRAM_API_HASH=${TELEGRAM_API_HASH}
+      - TELEGRAM_STRING_SESSION=${TELEGRAM_STRING_SESSION}
+      - TELEGRAM_CHANNEL_ID=${TELEGRAM_CHANNEL_ID}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - PORT=38000
+    volumes:
+      - telegram-storage-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  telegram-storage-data:
